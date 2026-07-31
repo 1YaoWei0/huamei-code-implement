@@ -1,0 +1,37 @@
+name: Multi-Agent Workflow Validation
+
+on:
+  pull_request:
+  workflow_dispatch:
+    inputs:
+      run_copilot:
+        description: "Run the real Copilot workflow instead of static validation only"
+        required: true
+        default: "false"
+        type: choice
+        options:
+          - "false"
+          - "true"
+      context:
+        description: "Task context for manual Copilot workflow runs"
+        required: false
+        default: "Validate the multi-agent workflow."
+
+jobs:
+  validate:
+    runs-on: windows-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Validate agent configuration
+        shell: pwsh
+        run: .\scripts\test-agents.ps1
+
+      - name: Run Copilot workflow
+        if: ${{ github.event_name == 'workflow_dispatch' && inputs.run_copilot == 'true' }}
+        shell: pwsh
+        env:
+          COPILOT_GITHUB_TOKEN: ${{ secrets.COPILOT_GITHUB_TOKEN }}
+        run: .\scripts\run-agents.ps1 -Context "${{ inputs.context }}"
+

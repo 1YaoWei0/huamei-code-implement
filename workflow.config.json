@@ -1,0 +1,35 @@
+{
+  "settings": {
+    "outputRoot": ".copilot-runs",
+    "silent": true,
+    "noAskUser": true,
+    "defaultAllowedTools": []
+  },
+  "workflow": [
+    {
+      "name": "01-requirement-analysis",
+      "agent": "requirement-analysis",
+      "output": "01-requirement-analysis.md",
+      "prompt": "Analyze this task and produce a requirement analysis.\n\nTask context:\n{{context}}\n\nPrior workflow output:\n{{previousOutput}}"
+    },
+    {
+      "name": "02-architecture",
+      "agent": "architecture",
+      "output": "02-architecture.md",
+      "prompt": "Design an implementation architecture using the task context and prior analysis.\n\nTask context:\n{{context}}\n\nPrior workflow output:\n{{previousOutput}}"
+    },
+    {
+      "name": "03-development",
+      "agent": "development",
+      "output": "03-development.md",
+      "prompt": "Create concrete implementation guidance using the task context and prior workflow output.\n\nTask context:\n{{context}}\n\nPrior workflow output:\n{{previousOutput}}"
+    },
+    {
+      "name": "04-testing",
+      "agent": "testing",
+      "output": "04-testing.md",
+      "prompt": "Create a validation plan using the task context and prior workflow output.\n\nTask context:\n{{context}}\n\nPrior workflow output:\n{{previousOutput}}"
+    }
+  ]
+}
+

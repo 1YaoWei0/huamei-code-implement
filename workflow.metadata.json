@@ -1,0 +1,56 @@
+{
+  "name": "generic-four-step-agent-workflow",
+  "description": "A configurable four-step Copilot CLI agent workflow.",
+  "entryPoint": "scripts\\start-workflow-console.ps1",
+  "graph": {
+    "nodes": [
+      {
+        "id": "01-requirement-analysis",
+        "order": 1,
+        "agent": "requirement-analysis",
+        "label": "Requirement Analysis",
+        "input": ["context"],
+        "output": "01-requirement-analysis.md"
+      },
+      {
+        "id": "02-architecture",
+        "order": 2,
+        "agent": "architecture",
+        "label": "Architecture",
+        "input": ["context", "01-requirement-analysis.md"],
+        "output": "02-architecture.md"
+      },
+      {
+        "id": "03-development",
+        "order": 3,
+        "agent": "development",
+        "label": "Development",
+        "input": ["context", "01-requirement-analysis.md", "02-architecture.md"],
+        "output": "03-development.md"
+      },
+      {
+        "id": "04-testing",
+        "order": 4,
+        "agent": "testing",
+        "label": "Testing",
+        "input": ["context", "01-requirement-analysis.md", "02-architecture.md", "03-development.md"],
+        "output": "04-testing.md"
+      }
+    ],
+    "edges": [
+      {
+        "from": "01-requirement-analysis",
+        "to": "02-architecture"
+      },
+      {
+        "from": "02-architecture",
+        "to": "03-development"
+      },
+      {
+        "from": "03-development",
+        "to": "04-testing"
+      }
+    ]
+  }
+}
+

@@ -1,0 +1,29 @@
+{
+  "agents": [
+    {
+      "name": "requirement-analysis",
+      "description": "Analyzes goals, requirements, assumptions, risks, and acceptance criteria.",
+      "file": ".github\\agents\\requirement-analysis.agent.md",
+      "triggers": ["requirements", "analysis", "scope", "acceptance criteria"]
+    },
+    {
+      "name": "architecture",
+      "description": "Designs implementation architecture, component responsibilities, and tradeoffs.",
+      "file": ".github\\agents\\architecture.agent.md",
+      "triggers": ["architecture", "design", "interfaces", "tradeoffs"]
+    },
+    {
+      "name": "development",
+      "description": "Produces concrete implementation steps and code-level guidance.",
+      "file": ".github\\agents\\development.agent.md",
+      "triggers": ["development", "implementation", "code changes"]
+    },
+    {
+      "name": "testing",
+      "description": "Defines validation strategy, automated checks, manual checks, and residual risks.",
+      "file": ".github\\agents\\testing.agent.md",
+      "triggers": ["testing", "validation", "quality", "regression"]
+    }
+  ]
+}
+
