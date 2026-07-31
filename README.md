@@ -2,6 +2,15 @@
 
 This repository contains a generic, configurable multi-agent workflow for GitHub Copilot CLI. It uses repository-level custom agents and a PowerShell orchestrator to run each agent in a defined sequence.
 
+The default pipeline has six steps:
+
+```text
+requirement-analysis -> architecture -> development -> code-review -> testing -> documentation
+```
+
+The final `documentation` step pushes a structured knowledge-base entry describing the completed
+work into the external `Huameisoft/d365-memory` repository (see [Documentation / knowledge push](#documentation--knowledge-push) below).
+
 ## Structure
 
 - `.github\agents\` contains custom Copilot CLI agent definitions.
@@ -67,8 +76,29 @@ The console provides these options:
 - `{{previousOutput}}`: the markdown output from prior steps.
 - `{{stepName}}`: the current workflow step name.
 - `{{agent}}`: the current agent name.
+- `{{knowledgeRepoUrl}}`, `{{knowledgeRepoClonePath}}`, `{{knowledgeRepoBranchPrefix}}`: values from `settings.knowledgeRepo`, used by the `documentation` step.
+
+Each step may declare its own `allowedTools` array (in addition to the global `settings.defaultAllowedTools` and any `-AllowTool` values passed on the command line). Only the `06-documentation` step is expected to declare `shell`/`write`; every other step stays advisory/read-only. `scripts\test-agents.ps1` enforces this: it fails validation if any non-documentation step requests `shell` or `write`, and fails if the documentation step does *not* request them.
 
 `workflow.metadata.json` defines console-facing workflow metadata: graph nodes, graph edges, step inputs, and step outputs. Keep metadata node IDs aligned with `workflow.config.json` step names.
+
+## Documentation / knowledge push
+
+The `documentation` agent (`.github\agents\documentation.agent.md`) runs last and turns the accumulated
+workflow output into one or more structured entries (`case`, `pattern`, `decision_record`, and/or
+`runbook`) in the external knowledge-base repository `https://github.com/Huameisoft/d365-memory`, following
+that repo's own live governance rules and `src/templates/schema.yaml`.
+
+It is **MCP-first with a local `git`/`gh` fallback**:
+
+1. If GitHub MCP tools capable of writing (creating branches/files/pull requests) against `Huameisoft/d365-memory` are available in its tool set, it uses them exclusively — no local clone or local git credentials are needed.
+2. Otherwise, it falls back to cloning the repo locally (into `settings.knowledgeRepo.clonePath`, default `.copilot-runs\d365-memory`) and using the `git`/`gh` CLI to commit, push a new branch (prefixed with `settings.knowledgeRepo.branchPrefix`, default `kb`), and open a pull request with `gh pr create`.
+
+**Prerequisite for the fallback path:** if MCP write tools are not configured, the machine running the
+documentation step must have `git` and `gh` installed and already authenticated (`gh auth login`) with
+write access to `Huameisoft/d365-memory`. This framework cannot configure that authentication for you.
+
+The documentation step is the only step granted `shell`/`write` tool access (see `workflow.config.json`), and its output file records which path (MCP or git/gh) was used, along with the resulting pull request URL or a clear failure reason.
 
 ## Safety
 

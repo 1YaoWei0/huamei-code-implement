@@ -82,14 +82,20 @@ function Expand-PromptTemplate {
         [Parameter(Mandatory)][AllowEmptyString()][string]$Context,
         [Parameter(Mandatory)][AllowEmptyString()][string]$PreviousOutput,
         [Parameter(Mandatory)][string]$StepName,
-        [Parameter(Mandatory)][string]$Agent
+        [Parameter(Mandatory)][string]$Agent,
+        [AllowEmptyString()][string]$KnowledgeRepoUrl = '',
+        [AllowEmptyString()][string]$KnowledgeRepoClonePath = '',
+        [AllowEmptyString()][string]$KnowledgeRepoBranchPrefix = ''
     )
 
     return $Template.
         Replace('{{context}}', $Context).
         Replace('{{previousOutput}}', $PreviousOutput).
         Replace('{{stepName}}', $StepName).
-        Replace('{{agent}}', $Agent)
+        Replace('{{agent}}', $Agent).
+        Replace('{{knowledgeRepoUrl}}', $KnowledgeRepoUrl).
+        Replace('{{knowledgeRepoClonePath}}', $KnowledgeRepoClonePath).
+        Replace('{{knowledgeRepoBranchPrefix}}', $KnowledgeRepoBranchPrefix)
 }
 
 function ConvertTo-CommandLine {
@@ -168,7 +174,10 @@ $outputRoot = Get-PropertyValue -Object $settings -Name 'outputRoot' -Default '.
 $silent = [bool](Get-PropertyValue -Object $settings -Name 'silent' -Default $true)
 $noAskUser = [bool](Get-PropertyValue -Object $settings -Name 'noAskUser' -Default $true)
 $defaultAllowedTools = @(Get-PropertyValue -Object $settings -Name 'defaultAllowedTools' -Default @())
-$effectiveAllowedTools = @($defaultAllowedTools + $AllowTool | Where-Object { $_ } | Select-Object -Unique)
+$knowledgeRepo = Get-PropertyValue -Object $settings -Name 'knowledgeRepo' -Default ([pscustomobject]@{})
+$knowledgeRepoUrl = Get-PropertyValue -Object $knowledgeRepo -Name 'url' -Default ''
+$knowledgeRepoClonePath = Get-PropertyValue -Object $knowledgeRepo -Name 'clonePath' -Default ''
+$knowledgeRepoBranchPrefix = Get-PropertyValue -Object $knowledgeRepo -Name 'branchPrefix' -Default ''
 
 $runDirectory = Resolve-RepoPath -Path (Join-Path $outputRoot $RunId)
 New-Item -ItemType Directory -Path $runDirectory -Force | Out-Null
@@ -193,7 +202,13 @@ foreach ($step in $workflowDocument.workflow) {
         -Context $Context `
         -PreviousOutput $previousOutput `
         -StepName $step.name `
-        -Agent $step.agent
+        -Agent $step.agent `
+        -KnowledgeRepoUrl $knowledgeRepoUrl `
+        -KnowledgeRepoClonePath $knowledgeRepoClonePath `
+        -KnowledgeRepoBranchPrefix $knowledgeRepoBranchPrefix
+
+    $stepAllowedTools = @(Get-PropertyValue -Object $step -Name 'allowedTools' -Default @())
+    $effectiveAllowedTools = @($defaultAllowedTools + $stepAllowedTools + $AllowTool | Where-Object { $_ } | Select-Object -Unique)
 
     $outputFile = Join-Path $runDirectory $step.output
     $promptFile = Join-Path $runDirectory ($step.output -replace '\.md$', '.prompt.md')

@@ -106,6 +106,22 @@ foreach ($step in $workflowDocument.workflow) {
     if (-not $stepOutput -or $stepOutput -notmatch '\.md$') {
         throw "Workflow step '$stepName' output must be a markdown file."
     }
+
+    $stepAllowedTools = @()
+    if ($step.PSObject.Properties.Name -contains 'allowedTools') {
+        $stepAllowedTools = @(Get-JsonProperty -Object $step -Name 'allowedTools')
+    }
+    $elevatedTools = @($stepAllowedTools | Where-Object { $_ -in @('shell', 'write') })
+    if ($stepName -eq '06-documentation') {
+        if ($elevatedTools.Count -eq 0) {
+            throw "Workflow step '06-documentation' must declare 'shell' and/or 'write' in allowedTools to push knowledge base changes."
+        }
+    }
+    else {
+        if ($elevatedTools.Count -gt 0) {
+            throw "Workflow step '$stepName' must not declare elevated tools ($($elevatedTools -join ', ')); only '06-documentation' is allowed shell/write access."
+        }
+    }
 }
 
 if (-not $metadataDocument.graph -or -not $metadataDocument.graph.nodes -or -not $metadataDocument.graph.edges) {

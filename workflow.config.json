@@ -3,7 +3,12 @@
     "outputRoot": ".copilot-runs",
     "silent": true,
     "noAskUser": true,
-    "defaultAllowedTools": []
+    "defaultAllowedTools": [],
+    "knowledgeRepo": {
+      "url": "https://github.com/Huameisoft/d365-memory.git",
+      "clonePath": ".copilot-runs\\d365-memory",
+      "branchPrefix": "kb"
+    }
   },
   "workflow": [
     {
@@ -25,11 +30,25 @@
       "prompt": "Create concrete implementation guidance using the task context and prior workflow output.\n\nTask context:\n{{context}}\n\nPrior workflow output:\n{{previousOutput}}"
     },
     {
-      "name": "04-testing",
+      "name": "04-code-review",
+      "agent": "code-review",
+      "output": "04-code-review.md",
+      "prompt": "Review the proposed development changes for correctness, security, and consistency with the architecture and requirements.\n\nTask context:\n{{context}}\n\nPrior workflow output:\n{{previousOutput}}"
+    },
+    {
+      "name": "05-testing",
       "agent": "testing",
-      "output": "04-testing.md",
+      "output": "05-testing.md",
       "prompt": "Create a validation plan using the task context and prior workflow output.\n\nTask context:\n{{context}}\n\nPrior workflow output:\n{{previousOutput}}"
+    },
+    {
+      "name": "06-documentation",
+      "agent": "documentation",
+      "output": "06-documentation.md",
+      "allowedTools": ["shell", "write"],
+      "prompt": "Turn this workflow run's output into structured knowledge entries in the Huameisoft/d365-memory repository, following its live governance rules and schema, then open a pull request.\n\nKnowledge repository URL: {{knowledgeRepoUrl}}\nLocal clone fallback path (only if GitHub MCP write tools are unavailable): {{knowledgeRepoClonePath}}\nBranch name prefix to use: {{knowledgeRepoBranchPrefix}}\n\nTask context:\n{{context}}\n\nPrior workflow output:\n{{previousOutput}}"
     }
   ]
 }
+
 

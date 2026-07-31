@@ -1,6 +1,6 @@
 {
-  "name": "generic-four-step-agent-workflow",
-  "description": "A configurable four-step Copilot CLI agent workflow.",
+  "name": "generic-six-step-agent-workflow",
+  "description": "A configurable six-step Copilot CLI agent workflow, ending with a knowledge-base push to Huameisoft/d365-memory.",
   "entryPoint": "scripts\\start-workflow-console.ps1",
   "graph": {
     "nodes": [
@@ -29,12 +29,28 @@
         "output": "03-development.md"
       },
       {
-        "id": "04-testing",
+        "id": "04-code-review",
         "order": 4,
+        "agent": "code-review",
+        "label": "Code Review",
+        "input": ["context", "02-architecture.md", "03-development.md"],
+        "output": "04-code-review.md"
+      },
+      {
+        "id": "05-testing",
+        "order": 5,
         "agent": "testing",
         "label": "Testing",
-        "input": ["context", "01-requirement-analysis.md", "02-architecture.md", "03-development.md"],
-        "output": "04-testing.md"
+        "input": ["context", "01-requirement-analysis.md", "02-architecture.md", "03-development.md", "04-code-review.md"],
+        "output": "05-testing.md"
+      },
+      {
+        "id": "06-documentation",
+        "order": 6,
+        "agent": "documentation",
+        "label": "Documentation (Knowledge Push)",
+        "input": ["context", "01-requirement-analysis.md", "02-architecture.md", "03-development.md", "04-code-review.md", "05-testing.md"],
+        "output": "06-documentation.md (includes PR URL or failure reason)"
       }
     ],
     "edges": [
@@ -48,9 +64,16 @@
       },
       {
         "from": "03-development",
-        "to": "04-testing"
+        "to": "04-code-review"
+      },
+      {
+        "from": "04-code-review",
+        "to": "05-testing"
+      },
+      {
+        "from": "05-testing",
+        "to": "06-documentation"
       }
     ]
   }
 }
-

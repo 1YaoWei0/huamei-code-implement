@@ -19,10 +19,22 @@
       "triggers": ["development", "implementation", "code changes"]
     },
     {
+      "name": "code-review",
+      "description": "Read-only advisory review of proposed changes for correctness, security, and consistency with the architecture.",
+      "file": ".github\\agents\\code-review.agent.md",
+      "triggers": ["code review", "review", "security", "correctness"]
+    },
+    {
       "name": "testing",
       "description": "Defines validation strategy, automated checks, manual checks, and residual risks.",
       "file": ".github\\agents\\testing.agent.md",
       "triggers": ["testing", "validation", "quality", "regression"]
+    },
+    {
+      "name": "documentation",
+      "description": "Pushes a structured knowledge entry for this workflow run into the Huameisoft/d365-memory knowledge base repository.",
+      "file": ".github\\agents\\documentation.agent.md",
+      "triggers": ["documentation", "knowledge base", "d365-memory"]
     }
   ]
 }
